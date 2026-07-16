@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<!-- saved from url=(0071)file:///C:/Users/Jason.Lukert/Downloads/ccs_medical_agent_script_2.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCS Medical – Agent Script</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --ccs-purple: #6B2D8B;
+    --ccs-purple-dark: #4E1F66;
+    --ccs-purple-light: #8C45B0;
+    --ccs-purple-bg: #F5F0F8;
+    --ccs-accent: #9B59B6;
+    --ccs-white: #FFFFFF;
+    --ccs-gray-50: #F9F9FB;
+    --ccs-gray-100: #F0EDF4;
+    --ccs-gray-200: #E0D9E9;
+    --ccs-gray-400: #9E8FB0;
+    --ccs-gray-600: #5A4E6A;
+    --ccs-gray-800: #2E2040;
+    --ccs-green: #1D7A4C;
+    --ccs-green-bg: #E8F5EE;
+    --ccs-red: #C0392B;
+    --ccs-red-bg: #FDECEA;
+    --ccs-amber: #B7770D;
+    --ccs-amber-bg: #FEF8EC;
+    --radius: 8px;
+    --shadow-sm: 0 1px 3px rgba(107,45,139,0.08);
+    --shadow-md: 0 4px 12px rgba(107,45,139,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', 'Inter', sans-serif;
+    background: var(--ccs-gray-50);
+    color: var(--ccs-gray-800);
+    font-size: 13px;
+    min-height: 100vh;
+  }
+
+  /* ── TOP NAV BAR ─────────────────────────────────────── */
+  .topbar {
+    background: var(--ccs-purple-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 48px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-icon {
+    width: 30px;
+    height: 30px;
+    background: white;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .logo-text {
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .logo-divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(255,255,255,0.25);
+  }
+
+  .script-label {
+    color: rgba(255,255,255,0.7);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .queue-badge {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .agent-name {
+    color: rgba(255,255,255,0.8);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* ── MAIN LAYOUT ─────────────────────────────────────── */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 0;
+    height: calc(100vh - 48px);
+    overflow: hidden;
+  }
+
+  /* ── LEFT SIDEBAR ─────────────────────────────────────── */
+  .sidebar {
+    background: white;
+    border-right: 1px solid var(--ccs-gray-200);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .caller-header {
+    background: linear-gradient(135deg, var(--ccs-purple) 0%, var(--ccs-purple-light) 100%);
+    padding: 16px;
+    color: white;
+  }
+
+  .caller-id-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .caller-avatar {
+    width: 44px;
+    height: 44px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 700;
+    flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.4);
+  }
+
+  .caller-info h2 {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .caller-info .caller-title {
+    font-size: 11px;
+    opacity: 0.8;
+    margin-top: 2px;
+  }
+
+  .auth-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(29,122,76,0.85);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-top: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .auth-badge .dot {
+    width: 6px;
+    height: 6px;
+    background: #4ADE80;
+    border-radius: 50%;
+    animation: pulse 1.8s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .call-meta {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .call-meta-item {
+    flex: 1;
+    text-align: center;
+  }
+
+  .call-meta-item .val {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .call-meta-item .lbl {
+    font-size: 10px;
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 1px;
+  }
+
+  .call-timer {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* contact fields */
+  .section-block {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--ccs-gray-100);
+  }
+
+  .section-block:last-child {
+    border-bottom: none;
+  }
+
+  .section-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ccs-purple);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--ccs-gray-200);
+  }
+
+  .field-row {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 9px;
+  }
+
+  .field-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .field-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ccs-gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+
+  .field-value {
+    font-size: 13px;
+    color: var(--ccs-gray-800);
+    font-weight: 500;
+  }
+
+  .field-value.link {
+    color: var(--ccs-purple);
+    text-decoration: none;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .status-pill.pending {
+    background: var(--ccs-amber-bg);
+    color: var(--ccs-amber);
+  }
+
+  .status-pill.blocker {
+    background: var(--ccs-red-bg);
+    color: var(--ccs-red);
+    font-size: 10.5px;
+  }
+
+  .status-pill.action {
+    background: var(--ccs-purple-bg);
+    color: var(--ccs-purple);
+  }
+
+  /* ── MAIN CONTENT ─────────────────────────────────────── */
+  .main-content {
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--ccs-gray-50);
+  }
+
+  .content-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--ccs-gray-200);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .card-header {
+    background: var(--ccs-gray-100);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--ccs-gray-200);
+  }
+
+  .card-header-icon {
+    width: 22px;
+    height: 22px;
+    background: var(--ccs-purple-bg);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .card-header-icon svg {
+    width: 13px;
+    height: 13px;
+    fill: var(--ccs-purple);
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ccs-gray-800);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .card-body {
+    padding: 14px;
+  }
+
+  /* Enrollment alert */
+  .alert-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--ccs-red-bg);
+    border: 1px solid #F5C6C2;
+    margin-bottom: 4px;
+  }
+
+  .alert-banner.warning {
+    background: var(--ccs-amber-bg);
+    border-color: #F5E0A0;
+  }
+
+  .alert-icon {
+    font-size: 16px;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  .alert-text h4 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ccs-red);
+    margin-bottom: 2px;
+  }
+
+  .alert-banner.warning .alert-text h4 {
+    color: var(--ccs-amber);
+  }
+
+  .alert-text p {
+    font-size: 11.5px;
+    color: var(--ccs-gray-600);
+    line-height: 1.5;
+  }
+
+  /* Form elements */
+  label.form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ccs-gray-600);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  select.form-select, input.form-input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1.5px solid var(--ccs-gray-200);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--ccs-gray-800);
+    background: white;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239E8FB0'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  select.form-select:focus, input.form-input:focus {
+    outline: none;
+    border-color: var(--ccs-purple);
+    box-shadow: 0 0 0 3px rgba(107,45,139,0.1);
+  }
+
+  input.form-input {
+    background-image: none;
+  }
+
+  .form-group {
+    margin-bottom: 10px;
+  }
+
+  .form-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* Script prompts */
+  .script-block {
+    background: var(--ccs-purple-bg);
+    border-left: 3px solid var(--ccs-purple);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .script-block:last-child {
+    margin-bottom: 0;
+  }
+
+  .script-block .script-cue {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ccs-purple);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 4px;
+  }
+
+  .script-block p {
+    font-size: 12.5px;
+    color: var(--ccs-gray-800);
+    line-height: 1.55;
+    font-style: italic;
+  }
+
+  /* Product pills */
+  .product-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .product-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--ccs-purple-bg);
+    color: var(--ccs-purple);
+    border: 1px solid var(--ccs-gray-200);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+
+  .product-tag.active {
+    background: var(--ccs-purple);
+    color: white;
+  }
+
+  /* Action buttons */
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--ccs-purple);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--ccs-purple-dark);
+  }
+
+  .btn-secondary {
+    background: white;
+    color: var(--ccs-purple);
+    border: 1.5px solid var(--ccs-purple);
+  }
+
+  .btn-secondary:hover {
+    background: var(--ccs-purple-bg);
+  }
+
+  .btn-danger {
+    background: var(--ccs-red-bg);
+    color: var(--ccs-red);
+    border: 1.5px solid #F5C6C2;
+  }
+
+  .btn-success {
+    background: var(--ccs-green-bg);
+    color: var(--ccs-green);
+    border: 1.5px solid #A8DFC2;
+  }
+
+  /* Notes textarea */
+  textarea.form-textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid var(--ccs-gray-200);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--ccs-gray-800);
+    resize: vertical;
+    min-height: 70px;
+    transition: border-color 0.15s;
+  }
+
+  textarea.form-textarea:focus {
+    outline: none;
+    border-color: var(--ccs-purple);
+    box-shadow: 0 0 0 3px rgba(107,45,139,0.1);
+  }
+
+  /* AVA banner */
+  .ava-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, var(--ccs-purple-dark) 0%, var(--ccs-purple) 100%);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    color: white;
+  }
+
+  .ava-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ava-icon {
+    width: 34px;
+    height: 34px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .ava-text h4 {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .ava-text p {
+    font-size: 11px;
+    opacity: 0.75;
+    margin-top: 1px;
+  }
+
+  .ava-intents {
+    display: flex;
+    gap: 6px;
+  }
+
+  .ava-intent {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .verified-stamp {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(29,122,76,0.6);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .divider-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ccs-gray-400);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    margin-top: 2px;
+  }
+
+  .divider-label::before, .divider-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--ccs-gray-200);
+  }
+
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 8px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ccs-gray-800);
+  }
+
+  .check-item input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--ccs-purple);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .callout-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .callout-stat {
+    background: white;
+    border: 1.5px solid var(--ccs-gray-200);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .callout-stat .stat-val {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ccs-purple);
+  }
+
+  .callout-stat .stat-lbl {
+    font-size: 10px;
+    color: var(--ccs-gray-400);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  /* ── ORDER HISTORY TABLE ──────────────────────────────── */
+  .order-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .order-table th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--ccs-gray-400);
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--ccs-gray-200);
+    background: var(--ccs-gray-50);
+  }
+
+  .order-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--ccs-gray-100);
+    vertical-align: middle;
+    color: var(--ccs-gray-800);
+  }
+
+  .order-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .order-table tr:hover td {
+    background: var(--ccs-purple-bg);
+  }
+
+  .order-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .order-status.delivered {
+    background: var(--ccs-green-bg);
+    color: var(--ccs-green);
+  }
+
+  .order-status.shipped {
+    background: #EBF4FD;
+    color: #1565C0;
+  }
+
+  .order-status.processing {
+    background: var(--ccs-amber-bg);
+    color: var(--ccs-amber);
+  }
+
+  /* ── UPS TRACKING CARD ───────────────────────────────── */
+  .tracking-card {
+    background: white;
+    border: 2px solid #1565C0;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .tracking-header {
+    background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tracking-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ups-logo {
+    background: #FFB500;
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #301506;
+    letter-spacing: 1px;
+    font-family: 'Arial Black', sans-serif;
+  }
+
+  .tracking-title {
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .tracking-subtitle {
+    color: rgba(255,255,255,0.75);
+    font-size: 10.5px;
+    margin-top: 1px;
+  }
+
+  .tracking-eta {
+    text-align: right;
+  }
+
+  .tracking-eta .eta-val {
+    color: #FFB500;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .tracking-eta .eta-lbl {
+    color: rgba(255,255,255,0.7);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .tracking-body {
+    padding: 12px 14px;
+  }
+
+  .tracking-number-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ccs-gray-50);
+    border: 1px solid var(--ccs-gray-200);
+    border-radius: 6px;
+    padding: 7px 12px;
+    margin-bottom: 12px;
+  }
+
+  .tracking-number-row .tn-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ccs-gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .tracking-number-row .tn-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1565C0;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 1px;
+  }
+
+  .tracking-number-row .tn-copy {
+    background: none;
+    border: 1px solid var(--ccs-gray-200);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ccs-gray-600);
+    cursor: pointer;
+  }
+
+  .tracking-number-row .tn-copy:hover {
+    background: var(--ccs-gray-100);
+  }
+
+  /* Progress track */
+  .progress-track {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    position: relative;
+    margin: 8px 0 14px;
+    padding: 0 4px;
+  }
+
+  .progress-track::before {
+    content: '';
+    position: absolute;
+    top: 13px;
+    left: 20px;
+    right: 20px;
+    height: 3px;
+    background: var(--ccs-gray-200);
+    z-index: 0;
+  }
+
+  .progress-track::after {
+    content: '';
+    position: absolute;
+    top: 13px;
+    left: 20px;
+    width: 62%;
+    height: 3px;
+    background: #1565C0;
+    z-index: 1;
+  }
+
+  .track-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    z-index: 2;
+    flex: 1;
+  }
+
+  .track-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    border: 2px solid var(--ccs-gray-200);
+    background: white;
+  }
+
+  .track-dot.done {
+    background: #1565C0;
+    border-color: #1565C0;
+    color: white;
+  }
+
+  .track-dot.active {
+    background: white;
+    border-color: #1565C0;
+    color: #1565C0;
+    box-shadow: 0 0 0 3px rgba(21,101,192,0.15);
+  }
+
+  .track-dot.pending {
+    background: white;
+    border-color: var(--ccs-gray-200);
+    color: var(--ccs-gray-400);
+  }
+
+  .track-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ccs-gray-600);
+    text-align: center;
+    line-height: 1.3;
+    max-width: 60px;
+  }
+
+  .track-label.active-lbl {
+    color: #1565C0;
+    font-weight: 700;
+  }
+
+  .tracking-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .tracking-detail {
+    background: var(--ccs-gray-50);
+    border: 1px solid var(--ccs-gray-100);
+    border-radius: 6px;
+    padding: 7px 10px;
+  }
+
+  .tracking-detail .td-lbl {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ccs-gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 2px;
+  }
+
+  .tracking-detail .td-val {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ccs-gray-800);
+  }
+
+  .new-order-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #1565C0;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-left: 8px;
+  }
+
+  .content-row-full {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .content-row-3 {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-badge">
+      <div class="logo-icon">
+        <!-- CCS Medical logo mark (purple C) -->
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="16" fill="#6B2D8B"></circle>
+          <text x="18" y="23" text-anchor="middle" fill="white" font-family="Arial Black, sans-serif" font-size="17" font-weight="900">C</text>
+        </svg>
+      </div>
+      <span class="logo-text">CCS Medical</span>
+    </div>
+    <div class="logo-divider"></div>
+    <span class="script-label">Agent Script</span>
+  </div>
+  <div class="topbar-right">
+    <span class="queue-badge">🟢 Medicare Advantage – Enrollment Support</span>
+    <span class="agent-name">Agent: J. Lukert</span>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+
+  <!-- ── LEFT SIDEBAR ────────────────────────────────── -->
+  <div class="sidebar">
+
+    <!-- Caller Header -->
+    <div class="caller-header">
+      <div class="caller-id-row">
+        <div class="caller-avatar">DM</div>
+        <div class="caller-info">
+          <h2>Mrs. Dena Mahoney</h2>
+          <div class="caller-title">Global Healthcare Industry Practice</div>
+          <div class="auth-badge">
+            <span class="dot"></span>
+            Identity Verified – AVA
+          </div>
+        </div>
+      </div>
+      <div class="call-meta">
+        <div class="call-meta-item">
+          <div class="val call-timer" id="timer">00:04:03</div>
+          <div class="lbl">Call Time</div>
+        </div>
+        <div class="call-meta-item">
+          <div class="val">+1 414 704 8422</div>
+          <div class="lbl">Caller ID</div>
+        </div>
+        <div class="call-meta-item">
+          <div class="val">Inbound</div>
+          <div class="lbl">Direction</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Details -->
+    <div class="section-block">
+      <div class="section-title">Contact</div>
+
+      <div class="field-row">
+        <span class="field-label">Account</span>
+        <span class="field-value" style="color:var(--ccs-purple); font-weight:600;">Rockstar Health</span>
+      </div>
+      <div class="field-row">
+        <span class="field-label">Phone (Primary)</span>
+        <span class="field-value">+1 414 704 8422</span>
+      </div>
+      <div class="field-row">
+        <span class="field-label">Mobile</span>
+        <span class="field-value">(414) 704-8422</span>
+      </div>
+      <div class="field-row">
+        <span class="field-label">Email</span>
+        <a class="field-value link" href="mailto:jason.lukert@genesys.com">jason.lukert@genesys.com</a>
+      </div>
+      <div class="field-row">
+        <span class="field-label">Owner</span>
+        <span class="field-value">Jason Lukert</span>
+      </div>
+    </div>
+
+    <!-- Household / Policy -->
+    <div class="section-block">
+      <div class="section-title">Household &amp; Policy</div>
+
+      <div class="field-row">
+        <span class="field-label">Active Product</span>
+        <span class="field-value">Medicare Advantage</span>
+      </div>
+      <div class="field-row">
+        <span class="field-label">Policy #</span>
+        <span class="field-value">0597</span>
+      </div>
+      <div class="field-row">
+        <span class="field-label">Enrollment Status</span>
+        <span class="status-pill pending">⏳ pending_member_action</span>
+      </div>
+      <div class="field-row" style="margin-top:6px;">
+        <span class="field-label">Enrollment Blocker</span>
+        <span class="status-pill blocker">🚫 missing_document | make_payment</span>
+      </div>
+      <div class="field-row" style="margin-top:6px;">
+        <span class="field-label">Next Best Action</span>
+        <span class="status-pill action">📋 ProofOfCoverageRequired</span>
+      </div>
+    </div>
+
+    <!-- IVA Intent Summary -->
+    <div class="section-block">
+      <div class="section-title">CeeCee™ Intent</div>
+      <div class="field-row">
+        <span class="field-label">Detected Reason</span>
+        <span class="field-value">Enrollment Status Inquiry</span>
+      </div>
+      <div class="field-row">
+        <span class="field-label">Confidence</span>
+        <span class="field-value" style="color:var(--ccs-green);font-weight:700;">92%</span>
+      </div>
+      <div class="field-row">
+        <span class="field-label">Sentiment</span>
+        <span class="field-value">😐 Neutral</span>
+      </div>
+      <div class="field-row">
+        <span class="field-label">Escalation Reason</span>
+        <span class="field-value">Agent requested by caller</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── MAIN CONTENT ────────────────────────────────── -->
+  <div class="main-content">
+
+    <!-- AVA Authentication Banner -->
+    <div class="ava-banner">
+      <div class="ava-left">
+        <div class="ava-icon">🤖</div>
+        <div class="ava-text">
+          <h4>CeeCee™ AVA – Pre-Authentication Complete</h4>
+          <p>Member passed voice + data verification before agent handoff &nbsp;·&nbsp; Policy 0597 confirmed</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div class="verified-stamp">✔ Authenticated</div>
+        <div class="ava-intents">
+          <span class="ava-intent">Enrollment Inquiry</span>
+          <span class="ava-intent">Medicare Advantage</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="callout-row">
+      <div class="callout-stat">
+        <div class="stat-val">0597</div>
+        <div class="stat-lbl">Policy #</div>
+      </div>
+      <div class="callout-stat">
+        <div class="stat-val" style="color:var(--ccs-red);">2</div>
+        <div class="stat-lbl">Open Blockers</div>
+      </div>
+      <div class="callout-stat">
+        <div class="stat-val" style="color:var(--ccs-amber);">Pending</div>
+        <div class="stat-lbl">Enrollment Status</div>
+      </div>
+    </div>
+
+    <!-- Order History + New Order / Tracking Row -->
+    <div class="content-row-3">
+
+      <!-- Order History -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-5 7H4v-2h11v2zm-3 4H4v-2h8v2zm3-8H4V5h11v2z" fill="currentColor"></path></svg>
+          </div>
+          <span class="card-title">Order History</span>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <table class="order-table">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Ordered</th>
+                <th>Carrier</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:700;color:var(--ccs-purple);">ORD-2026-04917</td>
+                <td>
+                  <div style="font-weight:600;">Dexcom G7 CGM Sensors</div>
+                  <div style="font-size:10.5px;color:var(--ccs-gray-400);">3-pack · Qty 1 box</div>
+                </td>
+                <td>1</td>
+                <td>
+                  <div style="font-weight:600;">Apr 24, 2026</div>
+                  <div style="font-size:10.5px;color:var(--ccs-gray-400);">83 days ago</div>
+                </td>
+                <td>
+                  <span style="font-size:10.5px;font-weight:700;background:#FFB500;color:#301506;border-radius:4px;padding:1px 6px;">UPS</span>
+                  <div style="font-size:10px;color:var(--ccs-gray-400);margin-top:2px;">Standard Ground</div>
+                </td>
+                <td><span class="order-status delivered">✔ Delivered</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:var(--ccs-purple);">ORD-2026-03841</td>
+                <td>
+                  <div style="font-weight:600;">Dexcom G7 Transmitter</div>
+                  <div style="font-size:10.5px;color:var(--ccs-gray-400);">1 unit</div>
+                </td>
+                <td>1</td>
+                <td>
+                  <div style="font-weight:600;">Feb 12, 2026</div>
+                  <div style="font-size:10.5px;color:var(--ccs-gray-400);">154 days ago</div>
+                </td>
+                <td>
+                  <span style="font-size:10.5px;font-weight:700;background:#FFB500;color:#301506;border-radius:4px;padding:1px 6px;">UPS</span>
+                  <div style="font-size:10px;color:var(--ccs-gray-400);margin-top:2px;">Standard Ground</div>
+                </td>
+                <td><span class="order-status delivered">✔ Delivered</span></td>
+              </tr>
+              <tr style="background:rgba(235,244,253,0.4);">
+                <td style="font-weight:700;color:#1565C0;">ORD-2026-05284 <span class="new-order-badge">NEW</span></td>
+                <td>
+                  <div style="font-weight:700;color:#1565C0;">Dexcom G7 CGM Sensors</div>
+                  <div style="font-size:10.5px;color:var(--ccs-gray-400);">3-pack · Qty 1 box · Reorder</div>
+                </td>
+                <td>1</td>
+                <td>
+                  <div style="font-weight:600;" id="new-order-date">Jul 16, 2026</div>
+                  <div style="font-size:10.5px;color:var(--ccs-gray-400);">Today</div>
+                </td>
+                <td>
+                  <span style="font-size:10.5px;font-weight:700;background:#FFB500;color:#301506;border-radius:4px;padding:1px 6px;">UPS</span>
+                  <div style="font-size:10px;color:var(--ccs-gray-400);margin-top:2px;">2-Day Air</div>
+                </td>
+                <td><span class="order-status shipped">🚚 In Transit</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- New Order UPS Tracking -->
+      <div class="tracking-card">
+        <div class="tracking-header">
+          <div class="tracking-header-left">
+            <div class="ups-logo">UPS</div>
+            <div>
+              <div class="tracking-title">2-Day Air Shipment — ORD-2026-05284</div>
+              <div class="tracking-subtitle">Dexcom G7 CGM Sensors · 3-pack · Dispatched <span id="tracking-dispatch-date">Jul 16, 2026</span></div>
+            </div>
+          </div>
+          <div class="tracking-eta">
+            <div class="eta-val" id="tracking-eta-date">Mon, Jul 20</div>
+            <div class="eta-lbl">Est. Delivery</div>
+          </div>
+        </div>
+        <div class="tracking-body">
+          <div class="tracking-number-row">
+            <div>
+              <div class="tn-label">Tracking Number</div>
+              <div class="tn-val">1Z 8R4 E17 03 4892 746 1</div>
+            </div>
+            <button class="tn-copy" onclick="copyTracking(this)">Copy</button>
+          </div>
+
+          <!-- Progress Steps -->
+          <div class="progress-track">
+            <div class="track-step">
+              <div class="track-dot done">✓</div>
+              <div class="track-label">Order<br>Placed</div>
+            </div>
+            <div class="track-step">
+              <div class="track-dot done">✓</div>
+              <div class="track-label">Picked &amp;<br>Packed</div>
+            </div>
+            <div class="track-step">
+              <div class="track-dot active">▶</div>
+              <div class="track-label active-lbl">In<br>Transit</div>
+            </div>
+            <div class="track-step">
+              <div class="track-dot pending">○</div>
+              <div class="track-label">Out for<br>Delivery</div>
+            </div>
+            <div class="track-step">
+              <div class="track-dot pending">○</div>
+              <div class="track-label">Delivered</div>
+            </div>
+          </div>
+
+          <div class="tracking-details-grid">
+            <div class="tracking-detail">
+              <div class="td-lbl">Last Scan</div>
+              <div class="td-val">Chicago, IL Hub</div>
+            </div>
+            <div class="tracking-detail">
+              <div class="td-lbl">Ship From</div>
+              <div class="td-val">St. Petersburg, FL</div>
+            </div>
+            <div class="tracking-detail">
+              <div class="td-lbl">Ship To</div>
+              <div class="td-val">Murfreesboro, TN</div>
+            </div>
+            <div class="tracking-detail">
+              <div class="td-lbl">Service</div>
+              <div class="td-val" style="color:#1565C0;">UPS 2-Day Air</div>
+            </div>
+            <div class="tracking-detail">
+              <div class="td-lbl">Weight</div>
+              <div class="td-val">0.4 lbs</div>
+            </div>
+            <div class="tracking-detail">
+              <div class="td-lbl">Signature</div>
+              <div class="td-val">Not Required</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Row 1: Enrollment Alerts + Opening Script -->
+    <div class="content-row">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"></path></svg>
+          </div>
+          <span class="card-title">Enrollment Alerts</span>
+        </div>
+        <div class="card-body">
+          <div class="alert-banner">
+            <div class="alert-icon">🚫</div>
+            <div class="alert-text">
+              <h4>Missing Document – Proof of Coverage</h4>
+              <p>Enrollment is blocked. Member must submit Proof of Coverage before the plan can be activated.</p>
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <div class="alert-banner warning">
+              <div class="alert-icon">💳</div>
+              <div class="alert-text">
+                <h4>Binder Payment Outstanding</h4>
+                <p>First premium payment has not been received. Enrollment cannot complete until payment is confirmed.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"></path></svg>
+          </div>
+          <span class="card-title">Opening Script</span>
+        </div>
+        <div class="card-body">
+          <div class="script-block">
+            <div class="script-cue">Greeting</div>
+            <p>"Thank you for calling CCS Medical. My name is [Agent Name], and I see you've already been verified through our automated system. Hi Mrs. Mahoney, how can I assist you today?"</p>
+          </div>
+          <div class="script-block">
+            <div class="script-cue">Enrollment Status</div>
+            <p>"I'm showing your Medicare Advantage enrollment under policy 0597 is currently in a pending state. There are two items we need to resolve — a Proof of Coverage document and a binder payment. I can walk you through both right now."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Product Selection + Order Details -->
+    <div class="content-row">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-7 3a4 4 0 110 8 4 4 0 010-8zm0 10c-4 0-6 2-6 3h12c0-1-2-3-6-3z"></path></svg>
+          </div>
+          <span class="card-title">Product Selection</span>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">Product Category</label>
+            <select class="form-select" id="category" onchange="updateProducts()">
+              <option value="">-- Select Category --</option>
+              <option value="cgm">Continuous Glucose Monitors (CGM)</option>
+              <option value="insulin_pump">Insulin Pumps</option>
+              <option value="wound">Wound Care</option>
+              <option value="urological">Urological Supplies</option>
+              <option value="respiratory">Respiratory</option>
+              <option value="ostomy">Ostomy Supplies</option>
+              <option value="diabetes_testing">Diabetes Testing Supplies</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Product</label>
+            <select class="form-select" id="product">
+              <option value="">-- Select Category First --</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Quantity</label>
+              <input class="form-input" type="number" value="1" min="1" max="99">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Refill Frequency</label>
+              <select class="form-select">
+                <option>Monthly</option>
+                <option>Every 3 Months</option>
+                <option>Bi-Annual</option>
+                <option>Annual</option>
+                <option>As Needed</option>
+              </select>
+            </div>
+          </div>
+          <div class="divider-label">Current Active Products</div>
+          <div class="product-tags">
+            <span class="product-tag active">✔ Medicare Advantage</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addProduct()">+ Add Product</button>
+            <button class="btn btn-secondary">View Eligibility</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4zm2 2H5V5h14v14zm0-16H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"></path></svg>
+          </div>
+          <span class="card-title">Shipping &amp; Delivery</span>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">Ship-to Address</label>
+            <input class="form-input" type="text" value="3516 Desinda Dr., Murfreesboro, TN 37129-0692">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Delivery Preference</label>
+              <select class="form-select">
+                <option>Standard (3–5 days)</option>
+                <option>Expedited (1–2 days)</option>
+                <option>Same Day</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Signature Req.</label>
+              <select class="form-select">
+                <option>No</option>
+                <option>Yes</option>
+              </select>
+            </div>
+          </div>
+          <div class="divider-label">Next Best Actions</div>
+          <div class="checklist">
+            <label class="check-item"><input type="checkbox"> Collect Proof of Coverage document</label>
+            <label class="check-item"><input type="checkbox"> Process binder payment</label>
+            <label class="check-item"><input type="checkbox"> Confirm shipping address on file</label>
+            <label class="check-item"><input type="checkbox"> Schedule follow-up for enrollment confirmation</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Disposition + Notes -->
+    <div class="content-row">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"></path></svg>
+          </div>
+          <span class="card-title">Call Disposition</span>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">Call Reason</label>
+            <select class="form-select">
+              <option>Enrollment Status Inquiry</option>
+              <option>Document Submission</option>
+              <option>Order / Reorder Request</option>
+              <option>Billing / Payment</option>
+              <option>Technical Support</option>
+              <option>Provider Referral Follow-up</option>
+              <option>Coverage Verification</option>
+              <option>Complaint</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Resolution</label>
+            <select class="form-select">
+              <option>Resolved on Call</option>
+              <option>Escalated to Supervisor</option>
+              <option>Transferred to Billing</option>
+              <option>Follow-up Required</option>
+              <option>Callback Scheduled</option>
+              <option>Voicemail Left</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Wrap-up Code</label>
+            <select class="form-select">
+              <option>Enrollment – Blocker Addressed</option>
+              <option>Enrollment – Pending Resolution</option>
+              <option>Product – Reorder Placed</option>
+              <option>Product – Eligibility Check</option>
+              <option>Billing – Payment Collected</option>
+              <option>No Action Required</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-success">✔ Save Disposition</button>
+            <button class="btn btn-danger">⏭ End &amp; Wrap</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"></path></svg>
+          </div>
+          <span class="card-title">Agent Notes</span>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">Interaction Notes</label>
+            <textarea class="form-textarea" rows="5" placeholder="Document key points discussed, actions taken, and any follow-up commitments...">Member called regarding enrollment status for Medicare Advantage policy 0597. Caller was pre-authenticated via CeeCee™ AVA flow. Two blockers identified: missing Proof of Coverage and outstanding binder payment.</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Follow-up Date</label>
+            <input class="form-input" type="date" value="2026-07-23">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assign To</label>
+            <select class="form-select">
+              <option>Self (Jason Lukert)</option>
+              <option>Enrollment Team</option>
+              <option>Billing Support</option>
+              <option>Clinical Liaison</option>
+              <option>Supervisor Queue</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary">💾 Save to CRM</button>
+            <button class="btn btn-secondary">📧 Send Summary</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── Dynamic dates for new order ───────────────────────
+  (function() {
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const DAYS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    // Today's order date
+    const today = new Date();
+    const todayStr = MONTHS[today.getMonth()] + ' ' + today.getDate() + ', ' + today.getFullYear();
+    document.getElementById('new-order-date').textContent = todayStr;
+    document.getElementById('tracking-dispatch-date').textContent = todayStr;
+
+    // Estimate delivery: +2 business days (skip Sat/Sun)
+    function addBusinessDays(date, days) {
+      const d = new Date(date);
+      let added = 0;
+      while (added < days) {
+        d.setDate(d.getDate() + 1);
+        if (d.getDay() !== 0 && d.getDay() !== 6) added++;
+      }
+      return d;
+    }
+
+    const eta = addBusinessDays(today, 2);
+    const etaStr = DAYS[eta.getDay()] + ', ' + MONTHS[eta.getMonth()] + ' ' + eta.getDate();
+    document.getElementById('tracking-eta-date').textContent = etaStr;
+  })();
+
+  // Timer
+  let seconds = 204;
+  setInterval(() => {
+    seconds++;
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    document.getElementById('timer').textContent = `00:${m}:${s}`;
+  }, 1000);
+
+  // Product dropdown logic
+  const productMap = {
+    cgm: [
+      'Abbott FreeStyle Libre 3 Plus System',
+      'Abbott FreeStyle Libre 2 Plus System',
+      'Instinct by Abbott for MiniMed',
+      'Dexcom G7 15 Day CGM System',
+      'Dexcom G7 CGM System',
+      'MiniMed Simplera Sync™'
+    ],
+    insulin_pump: [
+      'Beta Bionics iLet Bionic Pancreas',
+      'Insulet Omnipod® 5',
+      'Medtronic MiniMed 780G',
+      'Tandem t:slim X2'
+    ],
+    wound: [
+      'Advanced Wound Dressings – Foam',
+      'Advanced Wound Dressings – Hydrocolloid',
+      'Negative Pressure Wound Therapy (NPWT)',
+      'Compression Bandages',
+      'Antimicrobial Wound Care Kit'
+    ],
+    urological: [
+      'Intermittent Catheters – Straight',
+      'Intermittent Catheters – Coude Tip',
+      'Foley Catheter Kits',
+      'External Collection System',
+      'Urological Irrigation Sets'
+    ],
+    respiratory: [
+      'CPAP/BiPAP Supplies',
+      'Oxygen Concentrator',
+      'Nebulizer Machine & Accessories',
+      'Ventilator Supplies'
+    ],
+    ostomy: [
+      'One-Piece Drainable Pouching System',
+      'Two-Piece Pouching System',
+      'Ostomy Accessories & Adhesives',
+      'Urostomy Pouch Systems'
+    ],
+    diabetes_testing: [
+      'Blood Glucose Meter & Strips',
+      'Lancets & Lancing Device',
+      'Insulin Syringes & Pen Needles',
+      'Ketone Test Strips'
+    ]
+  };
+
+  function updateProducts() {
+    const cat = document.getElementById('category').value;
+    const prodSel = document.getElementById('product');
+    prodSel.innerHTML = '';
+    if (!cat) {
+      prodSel.innerHTML = '<option value="">-- Select Category First --</option>';
+      return;
+    }
+    prodSel.innerHTML = '<option value="">-- Select Product --</option>';
+    (productMap[cat] || []).forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.toLowerCase().replace(/\s+/g, '_');
+      opt.textContent = p;
+      prodSel.appendChild(opt);
+    });
+  }
+
+  function copyTracking(btn) {
+    const tn = '1Z 8R4 E17 03 4892 746 1';
+    navigator.clipboard.writeText(tn).then(() => {
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+    }).catch(() => {
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+    });
+  }
+
+  function addProduct() {
+    const cat = document.getElementById('category').value;
+    const prod = document.getElementById('product');
+    if (!cat || !prod.value) {
+      alert('Please select a category and product before adding.');
+      return;
+    }
+    const tags = document.querySelector('.product-tags');
+    const tag = document.createElement('span');
+    tag.className = 'product-tag active';
+    tag.textContent = '✔ ' + prod.options[prod.selectedIndex].text;
+    tags.appendChild(tag);
+    prod.value = '';
+    document.getElementById('category').value = '';
+    updateProducts();
+  }
+</script>
+
+
+
+</body></html>
